@@ -2,7 +2,7 @@
 
 这是 [lxtapoty/KernelSU-Sunstone](https://github.com/lxtapoty/KernelSU-Sunstone) 的非官方 fork，整理了 Redmi Note 12 5G（`sunstone`）的一次临时 Root 测试记录。**Plus 只代表文档补充，不代表新增内核适配。**
 
-本次整理基于上游提交 `aff311ec`，没有改动核心代码。本 fork 目前没有 GitHub Release，测试包来自上游。
+本次整理基于上游提交 `aff311ec`，没有改动核心代码。GitHub Actions 已按该提交完成 CI 构建并发布 [v3.3.2-1](https://github.com/Guzhuooo/KernelSU-Sunstone-plus/releases/tag/v3.3.2-1)。**该构建尚未实机复测**；下面的实测记录来自上游 `v3.3.2-70-pre`。
 
 ## 实测范围
 
@@ -15,6 +15,8 @@
 | 上游管理器 | `v3.3.2-70-pre`（预发布版） |
 
 测试期间，管理器显示「工作中［越狱模式］」。重启并首次解锁后，再次观察到内核模块已加载。**无法确定本次是否自动加载，也不能保证每次重启后都能恢复。** 本次未测试其他固件或 Note 12R Pro。
+
+`v3.3.2-1` 的常规与 debug APK、两个 `.ko` 模块及校验和见[发布页](https://github.com/Guzhuooo/KernelSU-Sunstone-plus/releases/tag/v3.3.2-1)。它使用本 fork 新建的签名证书，与上游包签名不同。
 
 ## 风险与数据留存
 
