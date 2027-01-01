@@ -1,10 +1,31 @@
 # KernelSU-Sunstone-plus
 
-这是 [lxtapoty/KernelSU-Sunstone](https://github.com/lxtapoty/KernelSU-Sunstone) 的非官方 fork，整理了 Redmi Note 12 5G（`sunstone`）的一次临时 Root 测试记录。**Plus 只代表文档补充，不代表新增内核适配。**
+面向 Redmi Note 12 5G / Redmi Note 12R Pro（代号 `sunstone`）的临时 Root 方案维护版。内核侧适配来自 [lxtapoty/KernelSU-Sunstone](https://github.com/lxtapoty/KernelSU-Sunstone)；本仓库在上游代码之上维护自己的界面文案适配、构建流程与发布文件。
 
-本次整理基于上游提交 `aff311ec`，没有改动核心代码。GitHub Actions 已按该提交完成 CI 构建并发布 [v3.3.2-1](https://github.com/Guzhuooo/KernelSU-Sunstone-plus/releases/tag/v3.3.2-1)。**该构建尚未实机复测**；下面的实测记录来自上游 `v3.3.2-70-pre`。
+**本仓库的适配内容**
 
-## 实测范围
+- 管理器界面提示文字改为本构建的表述：`临时 Root`、`提权`、`保活` 等，覆盖英语、简体中文、繁体中文（台湾 / 香港）；
+- 应用显示名调整为 `KernelSU Sunstone`；
+- 首页入口、关于页链接改为指向本仓库与发布页；
+- CI 构建、签名与发布文件由本仓库维护。
+
+内核漏洞利用与 `sunstone` 适配思路沿用上游成果，本仓库不重新实现内核侧利用，也不声称独立发现。版本基于 KernelSU `v3.3.2`，当前构建为 `v3.3.2-2`，产物与校验和见 [Releases](https://github.com/Guzhuooo/KernelSU-Sunstone-plus/releases)。
+
+## 本次构建改了什么（v3.3.2-2）
+
+| 类别 | 变化 |
+| --- | --- |
+| 运行状态 | `工作中` → `运行中`；`越狱模式` → `临时 Root` |
+| 首页操作 | `越狱` → `提权` |
+| 警告文案 | 重启、刷写分区的警告统一改为「临时 Root」口径 |
+| 设置项 | `自动越狱` → `开机自动提权` |
+| 引导卡片 | 防砖 / 保活卡片的状态、按钮与日志提示重写 |
+| 应用名称 | `KernelSU` → `KernelSU Sunstone` |
+| 语言范围 | 英语、简体中文、繁体中文（台湾 / 香港） |
+
+界面文案只影响显示，不改变提权流程、模块加载与签名校验逻辑。
+
+## 实机范围
 
 | 项目 | 单台测试设备 |
 | --- | --- |
@@ -12,11 +33,11 @@
 | 系统 | HyperOS OS2.0.6.0.UMQCNXM，Android 14 |
 | 内核 | `5.4.289-qgki-g3dd36cfe40b3` |
 | 安全补丁 | 2025-08-01 |
-| 上游管理器 | `v3.3.2-70-pre`（预发布版） |
+| 测试版本 | 上游 `v3.3.2-70-pre`（预发布版） |
 
 测试期间，管理器显示「工作中［越狱模式］」。重启并首次解锁后，再次观察到内核模块已加载。**无法确定本次是否自动加载，也不能保证每次重启后都能恢复。** 本次未测试其他固件或 Note 12R Pro。
 
-`v3.3.2-1` 的常规与 debug APK、两个 `.ko` 模块及校验和见[发布页](https://github.com/Guzhuooo/KernelSU-Sunstone-plus/releases/tag/v3.3.2-1)。它使用本 fork 新建的签名证书，与上游包签名不同。
+`v3.3.2-1`（文档整理版）与 `v3.3.2-2`（本次文案适配版）均由本仓库 CI 构建，**尚未实机复测**；上面的实机记录来自上游 `v3.3.2-70-pre`。发布页提供正式版与 debug APK、两个 `.ko` 模块及校验和，使用本仓库的签名证书，与上游包签名不同。
 
 ## 风险与数据留存
 
@@ -29,7 +50,7 @@
 
 ## 反馈
 
-欢迎通过 [Issues](https://github.com/Guzhuooo/KernelSU-Sunstone-plus/issues) 指正文档。请提供机型、系统版本、预期和实际现象。**不要公开上传完整日志、聊天截图、设备序列号、账号或密钥。** 安全漏洞请通过受影响项目的私密安全渠道报告。
+欢迎通过 [Issues](https://github.com/Guzhuooo/KernelSU-Sunstone-plus/issues) 反馈问题。请提供机型、系统版本、预期和实际现象。**不要公开上传完整日志、聊天截图、设备序列号、账号或密钥。** 安全漏洞请通过受影响项目的私密安全渠道报告。
 
 ## 来源与许可
 

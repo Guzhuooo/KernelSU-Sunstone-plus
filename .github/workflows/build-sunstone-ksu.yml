@@ -762,16 +762,17 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_VERSION }}
-          name: "KernelSU ${{ env.KSU_VERSION }} for Redmi Note 12/Note 12R Pro (sunstone)"
+          name: "KernelSU-Sunstone-plus ${{ env.RELEASE_VERSION }} for Redmi Note 12/Note 12R Pro (sunstone)"
           files: dist/*
           fail_on_unmatched_files: true
           prerelease: ${{ contains(env.RELEASE_VERSION, '-pre') }}
           make_latest: ${{ contains(env.RELEASE_VERSION, '-pre') && 'false' || 'legacy' }}
           body: |
-            **KernelSU ${{ env.KSU_VERSION }} for Redmi Note 12/Note 12R Pro (sunstone)**
+            **KernelSU-Sunstone-plus ${{ env.RELEASE_VERSION }} for Redmi Note 12/Note 12R Pro (sunstone)**
 
             | 项目 | 值 |
             |---|---|
+            | 构建来源 | 本仓库 GitHub Actions（KernelSU-Sunstone-plus） |
             | KernelSU 基线 | `${{ env.KSU_RELEASE_TAG }}` |
             | 内核 | `${{ env.KERNELRELEASE }}` (SM4375, GKI 5.4) |
             | 设备 | Redmi Note 12/Note 12R Pro (`sunstone`) |
@@ -785,6 +786,14 @@ jobs:
             - `bootstrap_ksu_*.ko` — 交接模块（限时放宽 SELinux，`rmmod` 或超时后自动恢复）
             - `kernelsu_custom_*.ko` — 自定义签名模块
             - `SHA256SUMS.txt` — 校验和
+
+            本构建的界面差异：
+
+            - 管理器提示文字改为「临时 Root / 提权 / 保活」口径，覆盖英语、简中、繁中（台/港）
+            - 应用显示名为 `KernelSU Sunstone`，关于页与首页入口指向本仓库
+            - 文案改动只影响显示，不改变提权、模块加载与签名校验逻辑
+
+            详见仓库 [README](https://github.com/Guzhuooo/KernelSU-Sunstone-plus#本次构建改了什么v332-2) 与 [构建说明](https://github.com/Guzhuooo/KernelSU-Sunstone-plus/blob/main/docs/BUILD.md)。本构建尚未实机复测，测试记录来自上游 `v3.3.2-70-pre`。
 
 # ---------------------------------------------------------------------------
   # Debug build: same vendored manager sources, but android:debuggable=true so the

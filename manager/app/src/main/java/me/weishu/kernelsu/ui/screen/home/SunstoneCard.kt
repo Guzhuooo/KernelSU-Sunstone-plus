@@ -133,7 +133,7 @@ private fun rememberSunstoneCardState(): SunstoneCardState {
             } catch (t: Throwable) {
                 SunstoneUiStatus(
                     isLoading = false,
-                    lastLogLine = "状态读取异常: ${t.message ?: t.javaClass.simpleName}",
+                    lastLogLine = "状态读取失败: ${t.message ?: t.javaClass.simpleName}",
                 )
             }
         }
@@ -207,10 +207,10 @@ private fun rememberSunstoneCardState(): SunstoneCardState {
                 DfService.sendAction(context, DfService.ACTION_RESET_AND_ACTIVATE)
             }
             val msg = when {
-                !started -> "看门狗服务启动受限，请先开启保活权限或查看日志"
+                !started -> "保活服务未能启动，请先授予自启动与保活权限，或导出日志查看原因"
                 !status.nativeRunnerPresent && !status.ksuOnline ->
-                    "已重置熔断（当前包未内置引导动态库，请查看日志）"
-                else -> "已重置熔断并触发立即激活"
+                    "熔断已清除（未找到内置引导库，请导出日志核对）"
+                else -> "熔断已清除，即将重新提权"
             }
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
             delay(800L)
@@ -221,18 +221,18 @@ private fun rememberSunstoneCardState(): SunstoneCardState {
     val onExportLogsClick: () -> Unit = {
         if (!isExporting) {
             isExporting = true
-            exportHint = "正在打包日志..."
+            exportHint = "正在整理日志…"
             scope.launch {
                 val result = withContext(Dispatchers.IO) {
                     DfLogExporter.exportLogsToDownloads(context)
                 }
                 isExporting = false
                 if (result.success) {
-                    val hint = "日志已打包保存至 ${result.displayPath}"
+                    val hint = "日志已导出至 ${result.displayPath}"
                     exportHint = hint
                     Toast.makeText(context, hint, Toast.LENGTH_LONG).show()
                 } else {
-                    val hint = "日志打包失败: ${result.error ?: "未知错误"}"
+                    val hint = "日志导出失败: ${result.error ?: "未知错误"}"
                     exportHint = hint
                     Toast.makeText(context, hint, Toast.LENGTH_LONG).show()
                 }
@@ -245,20 +245,20 @@ private fun rememberSunstoneCardState(): SunstoneCardState {
         when {
             !status.notificationsEnabled -> {
                 KeepAliveHelper.openNotificationSettings(context)
-                Toast.makeText(context, "请开启常驻通知权限以保持前台保活", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "请允许常驻通知，以保持前台保活", Toast.LENGTH_LONG).show()
             }
             !status.batteryWhitelisted -> {
                 KeepAliveHelper.requestIgnoreBatteryOptimizations(context)
-                Toast.makeText(context, "请允许忽略电池优化（无限制）", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "请将本应用设为「无限制」后台运行", Toast.LENGTH_LONG).show()
             }
             else -> {
                 // Do not write MIUI's auto-start switch through root/AppOps.
                 // Open the system page and let the user flip it manually.
                 KeepAliveHelper.openAutoStartSettings(context)
                 val msg = if (status.autoStart == KeepAliveHelper.AUTOSTART_ALLOWED) {
-                    "已打开自启动管理，可在此确认 KernelSU 的自启动开关"
+                    "已打开自启动管理，请确认本应用的自启动开关"
                 } else {
-                    "请在“自启动管理”中打开 KernelSU 的自启动开关，开启后返回即可"
+                    "请在「自启动管理」中允许本应用自启动，完成后返回"
                 }
                 Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                 tick++
@@ -278,22 +278,22 @@ private fun rememberSunstoneCardState(): SunstoneCardState {
 
 private fun formatStatusSummary(status: SunstoneUiStatus): String {
     if (status.isLoading) {
-        return "正在检测 KernelSU 与保活状态..."
+        return "正在检查提权与保活状态…"
     }
     val bootState = when {
-        status.ksuOnline -> "KernelSU 在线"
-        status.breakerTripped -> "熔断已触发"
-        status.moduleLoaded -> "模块已加载 · 当前进程待重启刷新"
-        status.handoffActive -> "引导交接中"
-        !status.koPresent -> "缺少 kernelsu.ko"
-        !status.nativeRunnerPresent -> "未内置引导动态库"
-        else -> "待引导"
+        status.ksuOnline -> "KernelSU 已就绪"
+        status.breakerTripped -> "安全熔断已触发"
+        status.moduleLoaded -> "模块已加载 · 重启后生效"
+        status.handoffActive -> "提权交接中"
+        !status.koPresent -> "未找到 kernelsu.ko"
+        !status.nativeRunnerPresent -> "未找到引导动态库"
+        else -> "等待提权"
     }
     val bat = if (status.batteryWhitelisted) "✓" else "✗"
     val ntf = if (status.notificationsEnabled) "✓" else "✗"
     val lines = mutableListOf(
-        "熔断计数: ${status.attemptCount}/${ExploitRunner.MAX_ATTEMPTS} · 状态: $bootState",
-        "保活权限: 电池白名单 $bat · 常驻通知 $ntf",
+        "熔断次数: ${status.attemptCount}/${ExploitRunner.MAX_ATTEMPTS} · 状态: $bootState",
+        "保活状态: 电池白名单 $bat · 常驻通知 $ntf",
     )
     if (status.hyperOs) {
         val auto = when (status.autoStart) {
@@ -301,31 +301,31 @@ private fun formatStatusSummary(status: SunstoneUiStatus): String {
             KeepAliveHelper.AUTOSTART_DENIED -> "✗"
             else -> "?"
         }
-        lines += "澎湃自启动: $auto" + when (status.autoStart) {
-            KeepAliveHelper.AUTOSTART_ALLOWED -> "（已允许开机自启）"
-            KeepAliveHelper.AUTOSTART_DENIED -> "（已被安全中心禁止，开机会被拦截）"
-            else -> "（需要 root 才能读取）"
+        lines += "HyperOS 自启动: $auto" + when (status.autoStart) {
+            KeepAliveHelper.AUTOSTART_ALLOWED -> "（已允许自启动）"
+            KeepAliveHelper.AUTOSTART_DENIED -> "（已被安全中心拦截）"
+            else -> "（需 Root 才能读取）"
         }
     }
     if (status.breakerTripped && status.breakerReason.isNotEmpty()) {
         lines += status.breakerReason
     }
     if (status.stage.isNotEmpty()) {
-        lines += "引导阶段: ${status.stage}"
+        lines += "提权阶段: ${status.stage}"
     }
     if (status.lastLogLine.isNotEmpty()) {
-        lines += "最近日志: ${status.lastLogLine}"
+        lines += "最近记录: ${status.lastLogLine}"
     }
     return lines.joinToString("\n")
 }
 
 private fun keepAliveButtonLabel(status: SunstoneUiStatus): String = when {
-    !status.notificationsEnabled -> "开启常驻通知保活权限"
-    !status.batteryWhitelisted -> "申请电池白名单（忽略优化）"
+    !status.notificationsEnabled -> "允许常驻通知保活"
+    !status.batteryWhitelisted -> "加入电池白名单（忽略优化）"
     status.hyperOs && status.autoStart == KeepAliveHelper.AUTOSTART_ALLOWED ->
-        "澎湃自启动已开启（点击查看）"
-    status.hyperOs -> "一键开启澎湃自启动"
-    else -> "设置自启动与后台无限制"
+        "HyperOS 自启动已允许（点击查看）"
+    status.hyperOs -> "一键打开自启动管理"
+    else -> "设置自启动与后台限制"
 }
 
 @Composable
@@ -340,7 +340,7 @@ fun SunstoneWatchdogCardMaterial() {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Sunstone 防砖引导 & 保活",
+                text = "Sunstone 临时提权 · 防砖保活",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -364,7 +364,7 @@ fun SunstoneWatchdogCardMaterial() {
                 onClick = state.onActivateClick,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("重置熔断并激活 KSU")
+                Text("清除熔断并立即提权")
             }
             OutlinedButton(
                 onClick = state.onKeepAliveClick,
@@ -379,7 +379,7 @@ fun SunstoneWatchdogCardMaterial() {
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
             ) {
-                Text(if (state.isExporting) "正在打包日志..." else "查看日志（打包下载）")
+                Text(if (state.isExporting) "正在整理日志…" else "导出运行日志")
             }
         }
     }
@@ -397,7 +397,7 @@ fun SunstoneWatchdogCardMiuix() {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             MiuixText(
-                text = "Sunstone 防砖引导 & 保活",
+                text = "Sunstone 临时提权 · 防砖保活",
                 style = MiuixTheme.textStyles.headline1,
                 fontWeight = FontWeight.SemiBold,
                 color = MiuixTheme.colorScheme.onSurface,
@@ -419,7 +419,7 @@ fun SunstoneWatchdogCardMiuix() {
                 )
             }
             MiuixTextButton(
-                text = "重置熔断并激活 KSU",
+                text = "清除熔断并立即提权",
                 onClick = state.onActivateClick,
                 modifier = Modifier.fillMaxWidth(),
                 colors = MiuixButtonDefaults.textButtonColorsPrimary(),
@@ -431,7 +431,7 @@ fun SunstoneWatchdogCardMiuix() {
                 insideMargin = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
             )
             MiuixTextButton(
-                text = if (state.isExporting) "正在打包日志..." else "查看日志（打包下载）",
+                text = if (state.isExporting) "正在整理日志…" else "导出运行日志",
                 onClick = state.onExportLogsClick,
                 enabled = !state.isExporting,
                 modifier = Modifier.fillMaxWidth(),

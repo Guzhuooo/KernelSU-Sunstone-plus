@@ -1,17 +1,28 @@
 # 发布与许可核对说明
 
-本 fork 不新增内核适配。GitHub Actions 已从 `aff311ec` 完成构建并发布 [v3.3.2-1](https://github.com/Guzhuooo/KernelSU-Sunstone-plus/releases/tag/v3.3.2-1)。该构建通过了 CI 的签名、SDK、ZIP 结构和校验和检查，但没有实机复测；README 的实测记录来自上游 `v3.3.2-70-pre`。
+本仓库不新增内核适配，也不重新实现内核侧漏洞利用；它在 lxtapoty 的 `sunstone` 适配代码之上维护界面文案、构建流程与发布文件。内核适配来源见仓库 README 的「来源与许可」。
 
-## 如何判断文档中的版本来源
+## 版本记录
 
-- `aff311ec` 是本次整理所依据的上游代码提交。
-- `v3.3.2-1` 是本 fork 从 `aff311ec` 经 GitHub Actions 生成的首个构建，不是上游发行版，也不是新的内核适配；它只做了构建期检查，没有实机复测。
-- `v3.3.2-70-pre` 是测试中使用的上游预发布版，不是本 fork 的版本号。
-- 文档记录的是单台设备上的观察，不是安全审计、签名背书或兼容性承诺。
+| 版本 | 说明 |
+| --- | --- |
+| `v3.3.2-1` | 基于上游提交 `aff311ec` 的首次 CI 构建，仅整理文档，未改代码；未实机复测。 |
+| `v3.3.2-2` | 本仓库的文案适配构建：调整管理器提示文字与应用显示名，见下节；未实机复测。 |
+
+两个版本都由本仓库 GitHub Actions 构建，通过签名、SDK、ZIP 结构、V2 证书与校验和检查。
+
+## 文案适配范围（v3.3.2-2）
+
+- 管理器 `strings.xml`：`values`、`values-zh-rCN`、`values-zh-rTW`、`values-zh-rHK` 四个语言目录中的状态、警告、设置与关于页文案；
+- `SunstoneCard.kt` 引导卡片的标题、状态行、按钮与日志提示；
+- 应用显示名 `KernelSU` → `KernelSU Sunstone`（`manager/app/build.gradle.kts` 的默认管理器名称）；
+- 关于页与首页入口链接改为本仓库。
+
+这些改动只影响界面显示文本与链接，不改变提权流程、模块加载、签名校验或内核侧逻辑。
 
 ## CI 签名身份
 
-`v3.3.2-1` 使用本 fork 新建的签名密钥，不是上游证书。Manager APK 的 V2 证书与 `kernelsu_custom.ko` 中内置的证书哈希一致；更换密钥会切断已有 Manager 与模块的匹配。签名私钥和口令应离线备份，不能提交到公开仓库；GitHub 仓库设置中的 `KEYSTORE_BASE64` 等 Secret 是只写的。
+构建使用本仓库的签名密钥，不是上游证书。Manager APK 的 V2 证书与 `kernelsu_custom.ko` 中内置的证书哈希一致；更换密钥会切断已有 Manager 与模块的匹配。签名私钥和口令应离线备份，不能提交到公开仓库；GitHub 仓库设置中的 `KEYSTORE_*` 等 Secret 是只写的。
 
 ## 许可待核对事项
 
